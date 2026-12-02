@@ -40,7 +40,7 @@
 <section class="wrap section" id="reservation"><div class="booking" style="display:block;max-width:720px;margin:auto"><div class="booking-copy" style="text-align:center"><div class="eyebrow">Réservation rapide</div><h2>Choisissez votre<br><span class="gold">rendez-vous.</span></h2><p>Deux choix, une confirmation. C'est tout.</p></div>
 <div id="stepOne"><form id="bookingForm"><div class="formgrid">
 <div class="field"><label for="date">1. Date</label><input id="date" name="date" type="date" required></div>
-<div class="field"><label for="time">2. Heure</label><select id="time" name="time" required><option value="">Choisir l'heure</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option></select></div>
+<div class="field"><label for="time">2. Heure</label><select id="time" name="time" required disabled><option value="">Choisissez d’abord une date</option></select><small id="slotHelp" style="color:var(--muted);font-size:11px">Ouvert de 09h00 à 01h00 · Durée 45 min</small></div>
 <button class="btn" type="submit">Continuer ↗</button></div></form></div>
 <div id="stepTwo" style="display:none;text-align:center"><div class="eyebrow">Dernière étape</div><h3 style="font:600 27px 'Playfair Display';margin:18px 0">Confirmer votre demande</h3><p id="summary" style="color:var(--gold2);line-height:1.9"></p><button class="btn" id="confirmBtn" type="button">Envoyer la demande sur WhatsApp</button><p style="font-size:11px;color:var(--muted);margin-top:18px">Votre WhatsApp s'ouvrira avec les détails. Le rendez-vous sera confirmé par le salon en retour.</p><button type="button" id="backBtn" class="btn secondary" style="margin-top:10px">Modifier</button></div>
 <div id="status" class="status" role="status"></div><div class="tracking" id="tracking" style="display:none" aria-live="polite"><h4>Mes demandes de rendez-vous</h4><div id="trackingList"></div><small>Suivi enregistré uniquement sur cet appareil. Le salon doit confirmer votre créneau par WhatsApp.</small></div>
@@ -49,43 +49,19 @@
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> NDIAYE BARBER CLUB. Tous droits réservés.</span><span class="gold">PRECISION · STYLE · EXCELLENCE</span></div></footer>
 <div class="mobile-book"><a class="btn" href="#reservation">Réserver mon rendez-vous ↗</a></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const dateInput=document.getElementById('date');
-const now=new Date();const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-dateInput.min=today;document.getElementById('year').textContent=new Date().getFullYear();
+const supabase=window.supabase.createClient('https://qrpsrogtpioalpjgannr.supabase.co','sb_publishable_5lQvHXsO5BnFG2AXXQEEXg_x3YwrcnN');
+const dateInput=document.getElementById('date'), timeSelect=document.getElementById('time'), slotHelp=document.getElementById('slotHelp');
+const now=new Date(), today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10); dateInput.min=today; document.getElementById('year').textContent=new Date().getFullYear();
 let selectedDate='',selectedTime='';
-document.getElementById('bookingForm').addEventListener('submit',function(e){
- e.preventDefault();if(!this.reportValidity())return;
- selectedDate=dateInput.value;selectedTime=document.getElementById('time').value;
- const [y,m,d]=selectedDate.split('-');
- document.getElementById('summary').textContent='Date : '+d+'/'+m+'/'+y+' — Heure : '+selectedTime;
- document.getElementById('stepOne').style.display='none';document.getElementById('stepTwo').style.display='block';
-});
-document.getElementById('backBtn').addEventListener('click',()=>{
- document.getElementById('stepTwo').style.display='none';document.getElementById('stepOne').style.display='block';
-});
-function renderTracking(){
- const entries=JSON.parse(localStorage.getItem('nbc_booking_requests')||'[]');
- const panel=document.getElementById('tracking');
- if(!entries.length){panel.style.display='none';return;}
- panel.style.display='block';
- document.getElementById('trackingList').innerHTML=entries.slice().reverse().map(item=>'<div class="tracking-item"><strong>Réf. '+item.ref+'</strong><br>'+item.date+' à '+item.time+'<br><span class="gold">'+item.status+'</span></div>').join('');
-}
-renderTracking();
-document.getElementById('confirmBtn').addEventListener('click',()=>{
- const [y,m,d]=selectedDate.split('-');
- const prettyDate=d+'/'+m+'/'+y;
- const ref='NBC-'+Date.now().toString().slice(-7);
- const message='Bonjour NDIAYE BARBER CLUB, je souhaite demander un rendez-vous.\nRéférence : '+ref+'\nDate : '+prettyDate+'\nHeure souhaitée : '+selectedTime+'\nMerci de me confirmer si ce créneau est disponible.';
- const whatsappUrl='https://wa.me/221785358385?text='+encodeURIComponent(message);
- const entries=JSON.parse(localStorage.getItem('nbc_booking_requests')||'[]');
- entries.push({ref:ref,date:prettyDate,time:selectedTime,status:'En attente de confirmation du salon'});
- localStorage.setItem('nbc_booking_requests',JSON.stringify(entries.slice(-10)));
- window.open(whatsappUrl,'_blank','noopener,noreferrer');
- const status=document.getElementById('status');
- status.textContent='Votre demande porte la référence '+ref+'. WhatsApp s’ouvre avec les détails : envoyez le message pour que le salon puisse confirmer le créneau. Le suivi ci-dessous reste enregistré sur cet appareil.';
- status.classList.add('show');document.getElementById('stepTwo').style.display='none';
- renderTracking();
-});
+function prettyDate(v){const [y,m,d]=v.split('-');return d+'/'+m+'/'+y;}
+function statusMsg(v){const el=document.getElementById('status');el.textContent=v;el.classList.add('show');}
+async function loadSlots(){const day=dateInput.value;timeSelect.disabled=true;timeSelect.innerHTML='<option value="">Chargement...</option>';if(!day){timeSelect.innerHTML='<option value="">Choisissez d’abord une date</option>';return;}const {data,error}=await supabase.rpc('get_barber_available_slots',{p_date:day});if(error){timeSelect.innerHTML='<option value="">Indisponible</option>';slotHelp.textContent='Erreur de chargement. Réessayez.';return;}timeSelect.innerHTML='<option value="">Choisir une heure disponible</option>';(data||[]).forEach(row=>{const o=document.createElement('option');o.value=row.slot_time;o.textContent=row.slot_time.slice(0,5);timeSelect.appendChild(o);});timeSelect.disabled=false;slotHelp.textContent=(data||[]).length?'Créneaux libres · 09h00 à 01h00 · 45 minutes':'Aucun créneau libre pour cette date.';}
+dateInput.addEventListener('change',loadSlots);
+document.getElementById('bookingForm').addEventListener('submit',function(e){e.preventDefault();if(!this.reportValidity())return;if(!timeSelect.value){statusMsg('Choisissez une heure disponible.');return;}selectedDate=dateInput.value;selectedTime=timeSelect.value;document.getElementById('summary').textContent='Date : '+prettyDate(selectedDate)+' — Heure : '+selectedTime.slice(0,5)+' — Durée : 45 minutes';document.getElementById('stepOne').style.display='none';document.getElementById('stepTwo').style.display='block';});
+document.getElementById('backBtn').addEventListener('click',()=>{document.getElementById('stepTwo').style.display='none';document.getElementById('stepOne').style.display='block';});
+function renderTracking(){const entries=JSON.parse(localStorage.getItem('nbc_booking_requests')||'[]');const panel=document.getElementById('tracking');if(!entries.length){panel.style.display='none';return;}panel.style.display='block';document.getElementById('trackingList').innerHTML=entries.slice().reverse().map(x=>'<div class="tracking-item"><strong>Réf. '+x.ref+'</strong><br>'+x.date+' à '+x.time+'<br><span class="gold">'+x.status+'</span></div>').join('');} renderTracking();
+document.getElementById('confirmBtn').addEventListener('click',async()=>{const btn=document.getElementById('confirmBtn');btn.disabled=true;btn.textContent='Confirmation en cours...';const {data,error}=await supabase.rpc('create_barber_booking',{p_date:selectedDate,p_start_time:selectedTime,p_customer_name:null,p_customer_phone:null});if(error){statusMsg(error.message.includes('réservé')?'Ce créneau vient d’être réservé. Choisissez une autre heure.':'La réservation n’a pas abouti. Réessayez.');btn.disabled=false;btn.textContent='Confirmer le rendez-vous';document.getElementById('stepTwo').style.display='none';document.getElementById('stepOne').style.display='block';await loadSlots();return;}const ref='NBC-'+String(data).replace(/-/g,'').slice(0,7).toUpperCase();const isMidnight=selectedTime.slice(0,5)==='00:00';const dateForDisplay=isMidnight?prettyDate(new Date(new Date(selectedDate+'T12:00:00').getTime()+86400000).toISOString().slice(0,10)):prettyDate(selectedDate);const entries=JSON.parse(localStorage.getItem('nbc_booking_requests')||'[]');entries.push({ref,date:dateForDisplay,time:selectedTime.slice(0,5),status:'Confirmé automatiquement'});localStorage.setItem('nbc_booking_requests',JSON.stringify(entries.slice(-10)));document.getElementById('stepTwo').style.display='none';statusMsg('Rendez-vous confirmé ! Référence : '+ref+'. Votre créneau est réservé pour 45 minutes.');renderTracking();btn.disabled=false;btn.textContent='Confirmer le rendez-vous';});
 </script>
 </body></html>
