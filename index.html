@@ -42,7 +42,7 @@
 <div class="field"><label for="date">1. Date</label><input id="date" name="date" type="date" required></div>
 <div class="field"><label for="time">2. Heure</label><select id="time" name="time" required><option value="">Choisir l'heure</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option></select></div>
 <button class="btn" type="submit">Continuer ↗</button></div></form></div>
-<div id="stepTwo" style="display:none;text-align:center"><div class="eyebrow">Dernière étape</div><h3 style="font:600 27px 'Playfair Display';margin:18px 0">Confirmer votre demande</h3><p id="summary" style="color:var(--gold2);line-height:1.9"></p><button class="btn" id="confirmBtn" type="button">Confirmer le rendez-vous</button><p style="font-size:11px;color:var(--muted);margin-top:18px">Le salon devra confirmer la disponibilité de ce créneau.</p><button type="button" id="backBtn" class="btn secondary" style="margin-top:10px">Modifier</button></div>
+<div id="stepTwo" style="display:none;text-align:center"><div class="eyebrow">Dernière étape</div><h3 style="font:600 27px 'Playfair Display';margin:18px 0">Confirmer votre demande</h3><p id="summary" style="color:var(--gold2);line-height:1.9"></p><button class="btn" id="confirmBtn" type="button">Envoyer la demande sur WhatsApp</button><p style="font-size:11px;color:var(--muted);margin-top:18px">Votre WhatsApp s'ouvrira avec les détails. Le rendez-vous sera confirmé par le salon en retour.</p><button type="button" id="backBtn" class="btn secondary" style="margin-top:10px">Modifier</button></div>
 <div id="status" class="status" role="status"></div>
 </div></section>
 <section class="wrap section" id="club"><div class="about"><div class="about-art">N<span style="font-size:28px">BC</span></div><div><div class="eyebrow">L'esprit du club</div><h2>Le détail fait<br>la différence.</h2><p>NDIAYE BARBER CLUB célèbre le style masculin avec une approche moderne et exigeante. Chaque rendez-vous est l'occasion de prendre soin de soi, de son image et de sa confiance.</p><a class="btn secondary" href="#reservation">Rejoindre le Club</a></div></div></section>
@@ -65,8 +65,12 @@ document.getElementById('backBtn').addEventListener('click',()=>{
  document.getElementById('stepTwo').style.display='none';document.getElementById('stepOne').style.display='block';
 });
 document.getElementById('confirmBtn').addEventListener('click',()=>{
+ const [y,m,d]=selectedDate.split('-');
+ const message='Bonjour NDIAYE BARBER CLUB, je souhaite demander un rendez-vous.\nDate : '+d+'/'+m+'/'+y+'\nHeure souhaitée : '+selectedTime+'\nMerci de me confirmer si ce créneau est disponible.';
+ const whatsappUrl='https://wa.me/221785358385?text='+encodeURIComponent(message);
+ window.open(whatsappUrl,'_blank','noopener,noreferrer');
  const status=document.getElementById('status');
- status.textContent='Votre créneau choisi : '+selectedDate+' à '+selectedTime+'. Votre demande est enregistrée sur cet écran, mais le salon doit encore confirmer la disponibilité.';
+ status.textContent='WhatsApp va s’ouvrir avec votre demande préremplie. Envoyez le message pour que le salon puisse vérifier le créneau et vous confirmer le rendez-vous.';
  status.classList.add('show');document.getElementById('stepTwo').style.display='none';
 });
 </script>
