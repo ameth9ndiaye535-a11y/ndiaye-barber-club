@@ -57,8 +57,41 @@ const now=new Date(), today=new Date(now.getTime()-now.getTimezoneOffset()*60000
 let selectedDate='',selectedTime='';
 function prettyDate(v){const [y,m,d]=v.split('-');return d+'/'+m+'/'+y;}
 function statusMsg(v){const el=document.getElementById('status');el.textContent=v;el.classList.add('show');}
-async function loadSlots(){const day=dateInput.value;selectedTime='';timeChoices.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:12px">Chargement des heures...</div>';if(!day){timeChoices.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:12px">Choisissez d’abord une date</div>';return;}const {data,error}=await supabase.rpc('get_barber_available_slots',{p_date:day});if(error){timeChoices.innerHTML='<div style="grid-column:1/-1;color:#e6a3a3;font-size:12px">Impossible de charger les heures. Réessayez.</div>';slotHelp.textContent='Erreur de chargement.';return;}const ordered=(data||[]).slice().sort((a,b)=>{const av=a.slot_time.slice(0,5)==='00:00'?'24:00':a.slot_time.slice(0,5);const bv=b.slot_time.slice(0,5)==='00:00'?'24:00':b.slot_time.slice(0,5);return av.localeCompare(bv);});timeChoices.innerHTML='';ordered.forEach(row=>{const t=row.slot_time.slice(0,5);const b=document.createElement('button');b.type='button';b.textContent=t==='00:00'?'00:00':t;b.style.cssText='padding:13px 6px;border:1px solid rgba(201,164,92,.45);background:#090909;color:#f7f4ed;cursor:pointer;font:inherit;font-size:13px;min-height:44px;';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{selectedTime=row.slot_time;timeChoices.querySelectorAll('button').forEach(x=>{x.style.background='#090909';x.style.color='#f7f4ed';x.style.borderColor='rgba(201,164,92,.45)';x.setAttribute('aria-pressed','false');});b.style.background='#c9a45c';b.style.color='#090909';b.style.borderColor='#c9a45c';b.setAttribute('aria-pressed','true');});timeChoices.appendChild(b);});if(!ordered.length)timeChoices.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:12px">Aucun créneau libre pour cette date.</div>';slotHelp.textContent=ordered.length?'Touchez une heure pour la sélectionner · Durée 45 minutes':'Aucun créneau libre pour cette date.';}
-dateInput.addEventListener('change',loadSlots);
+let slotRequest=0;
+async function loadSlots(){
+ const request=++slotRequest, day=dateInput.value;
+ selectedTime='';
+ timeChoices.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:12px">Chargement des heures...</div>';
+ if(!day){timeChoices.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:12px">Choisissez d’abord une date</div>';return;}
+ slotHelp.textContent='Recherche des disponibilités...';
+ try{
+  const {data,error}=await supabase.rpc('get_barber_available_slots',{p_date:day});
+  if(request!==slotRequest)return;
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  const ordered=rows.map(row=>({raw:String(row.slot_time||''),time:String(row.slot_time||'').slice(0,5)})).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time)).sort((a,b)=>(a.time==='00:00'?'24:00':a.time).localeCompare(b.time==='00:00'?'24:00':b.time));
+  timeChoices.innerHTML='';
+  ordered.forEach(row=>{
+   const b=document.createElement('button');b.type='button';b.className='slot-button';b.textContent=row.time;b.setAttribute('aria-pressed','false');
+   b.style.cssText='display:block;width:100%;padding:13px 6px;border:1px solid rgba(201,164,92,.45);background:#090909;color:#f7f4ed;cursor:pointer;font:inherit;font-size:14px;min-height:48px;touch-action:manipulation;-webkit-appearance:none;';
+   b.addEventListener('click',()=>{
+    selectedTime=row.raw;
+    timeChoices.querySelectorAll('button').forEach(x=>{x.style.background='#090909';x.style.color='#f7f4ed';x.style.borderColor='rgba(201,164,92,.45)';x.setAttribute('aria-pressed','false');});
+    b.style.background='#c9a45c';b.style.color='#090909';b.style.borderColor='#c9a45c';b.setAttribute('aria-pressed','true');
+    slotHelp.textContent='Heure choisie : '+row.time+' · Durée 45 minutes';
+   });
+   timeChoices.appendChild(b);
+  });
+  if(!ordered.length)timeChoices.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:12px">Aucun créneau libre pour cette date.</div>';
+  slotHelp.textContent=ordered.length?ordered.length+' créneau(x) disponible(s) · Touchez une heure':'Aucun créneau libre pour cette date.';
+ }catch(error){
+  if(request!==slotRequest)return;
+  console.error('Erreur chargement créneaux:',error);
+  timeChoices.innerHTML='<div style="grid-column:1/-1;color:#e6a3a3;font-size:12px">Chargement impossible. Vérifiez votre connexion puis réessayez.</div>';
+  slotHelp.textContent='Erreur : '+(error.message||'connexion indisponible');
+ }
+}
+dateInput.addEventListener('change',loadSlots);dateInput.addEventListener('input',loadSlots);
 document.getElementById('bookingForm').addEventListener('submit',function(e){e.preventDefault();if(!this.reportValidity())return;if(!selectedTime){statusMsg('Touchez une heure disponible pour la sélectionner.');return;}selectedDate=dateInput.value;document.getElementById('summary').textContent='Date : '+prettyDate(selectedDate)+' — Heure : '+selectedTime.slice(0,5)+' — Durée : 45 minutes';document.getElementById('stepOne').style.display='none';document.getElementById('stepTwo').style.display='block';});
 document.getElementById('backBtn').addEventListener('click',()=>{document.getElementById('stepTwo').style.display='none';document.getElementById('stepOne').style.display='block';});
 function renderTracking(){const entries=JSON.parse(localStorage.getItem('nbc_booking_requests')||'[]');const panel=document.getElementById('tracking');if(!entries.length){panel.style.display='none';return;}panel.style.display='block';document.getElementById('trackingList').innerHTML=entries.slice().reverse().map(x=>'<div class="tracking-item"><strong>Réf. '+x.ref+'</strong><br>'+x.date+' à '+x.time+'<br><span class="gold">'+x.status+'</span></div>').join('');} renderTracking();
