@@ -43,9 +43,9 @@ async function loadBookings(){
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function cancelBooking(id,btn){if(!confirm('Annuler ce rendez-vous ? Le créneau redeviendra disponible.'))return;btn.disabled=true;const {data,error}=await sb.rpc('barber_admin_cancel_booking',{p_booking_id:id});if(error){alert('Annulation impossible : '+error.message);btn.disabled=false;return}await loadBookings()}
-document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();loginMsg.classList.add('hidden');const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){message(loginMsg,'Connexion impossible. Vérifiez les identifiants et l’autorisation administrateur.');return}showSession(data.session)});
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();loginMsg.classList.add('hidden');const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){message(loginMsg,'Connexion impossible. Vérifiez vos identifiants.');return}const claim=await sb.rpc('barber_admin_claim');if(claim.error){await sb.auth.signOut();message(loginMsg,claim.error.message);return}showSession(data.session)});
 document.getElementById('logout').addEventListener('click',async()=>{await sb.auth.signOut();showSession(null)});
 document.getElementById('refresh').addEventListener('click',loadBookings);
-sb.auth.getSession().then(({data})=>showSession(data.session));
+sb.auth.getSession().then(async({data})=>{if(data.session){const claim=await sb.rpc('barber_admin_claim');if(claim.error){await sb.auth.signOut();showSession(null);message(loginMsg,claim.error.message);return}}showSession(data.session)});
 sb.auth.onAuthStateChange((_event,session)=>{if(!session)showSession(null)});
 </script></body></html>
