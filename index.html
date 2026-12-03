@@ -50,9 +50,24 @@
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> NDIAYE BARBER CLUB. Tous droits réservés.</span><span class="gold">PRECISION · STYLE · EXCELLENCE</span></div></footer>
 <div class="mobile-book"><a class="btn" href="#reservation">Réserver mon rendez-vous ↗</a></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const supabase=window.supabase.createClient('https://qrpsrogtpioalpjgannr.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFycHNyb2d0cGlvYWxwamdhbm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzg3NTAsImV4cCI6MjExMTgxNDc1MH0.r7gFzziYMaf4xFHPPq221WjnpV92DILVkr_uAVKFcG0');
+const SUPABASE_URL='https://qrpsrogtpioalpjgannr.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFycHNyb2d0cGlvYWxwamdhbm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzg3NTAsImV4cCI6MjExMTgxNDc1MH0.r7gFzziYMaf4xFHPPq221WjnpV92DILVkr_uAVKFcG0';
+async function callRpc(functionName,args){
+ const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+functionName,{
+  method:'POST',
+  headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Accept':'application/json'},
+  body:JSON.stringify(args)
+ });
+ const raw=await response.text();
+ let payload=null;
+ try{payload=raw?JSON.parse(raw):null;}catch(_){payload=raw;}
+ if(!response.ok){
+  const detail=payload&&typeof payload==='object'?(payload.message||payload.details||payload.hint||payload.code):payload;
+  throw new Error('Supabase HTTP '+response.status+(detail?': '+detail:''));
+ }
+ return payload;
+}
 const dateInput=document.getElementById('date');
 const timeSelect=document.getElementById('timeSelect');
 const slotHelp=document.getElementById('slotHelp');
@@ -100,9 +115,9 @@ async function loadSlots(){
   return;
  }
  try{
-  const {data,error}=await supabase.rpc('get_barber_available_slots',{p_date:day});
+  const data=await callRpc('get_barber_available_slots',{p_date:day});
   if(request!==slotRequest)return;
-  if(error)throw error;
+  if(!Array.isArray(data))throw new Error('Réponse de disponibilités invalide.');
   const slots=(Array.isArray(data)?data:[])
    .map(row=>String(row.slot_time||'').slice(0,5))
    .filter(value=>/^([01]\d|2[0-3]):[0-5]\d$/.test(value))
@@ -153,13 +168,12 @@ bookingForm.addEventListener('submit',async event=>{
  confirmBtn.disabled=true;
  confirmBtn.textContent='Enregistrement du rendez-vous...';
  try{
-  const {data,error}=await supabase.rpc('create_barber_booking',{
+  const data=await callRpc('create_barber_booking',{
    p_date:dateInput.value,
    p_start_time:selectedTime,
    p_customer_name:null,
    p_customer_phone:null
   });
-  if(error)throw error;
   const reference='NBC-'+String(data).replace(/-/g,'').slice(0,7).toUpperCase();
   const bookingDate=selectedTime.slice(0,5)==='00:00'
    ? new Date(new Date(dateInput.value+'T12:00:00').getTime()+86400000).toISOString().slice(0,10)
