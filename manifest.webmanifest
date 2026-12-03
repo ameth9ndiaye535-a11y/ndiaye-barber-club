@@ -1,0 +1,17 @@
+{
+  "name": "NDIAYE BARBER CLUB",
+  "short_name": "NDIAYE BARBER",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "./assets/ndiaye-barber-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
