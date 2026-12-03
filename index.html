@@ -40,7 +40,8 @@
 <section class="wrap section" id="reservation"><div class="booking" style="display:block;max-width:720px;margin:auto">
 <div class="booking-copy" style="text-align:center"><div class="eyebrow">Réservation rapide</div><h2>Choisissez votre<br><span class="gold">rendez-vous.</span></h2><p>Choisissez une date, une heure, puis confirmez. C'est tout.</p></div>
 <form id="bookingForm" style="max-width:460px;margin:24px auto 0">
-<div class="field"><label for="date">1. Date du rendez-vous</label><input id="date" name="date" type="date" required></div>
+<div class="field"><label for="customerName">1. Votre nom complet</label><input id="customerName" name="customerName" type="text" maxlength="100" autocomplete="name" placeholder="Ex. Ameth Ndiaye" required></div>
+<div class="field" style="margin-top:16px"><label for="date">2. Date du rendez-vous</label><input id="date" name="date" type="date" required></div>
 <div class="field" style="margin-top:16px"><label for="timeSelect">2. Heure disponible</label><select id="timeSelect" name="time" required><option value="">Choisissez d'abord une date</option></select><small id="slotHelp" style="color:var(--muted);font-size:11px">Ouvert de 09h00 à 01h00.</small></div>
 <button class="btn" id="confirmBtn" type="submit" style="width:100%;margin-top:20px">Confirmer mon rendez-vous</button>
 </form>
@@ -172,7 +173,7 @@ bookingForm.addEventListener('submit',async event=>{
   const data=await callRpc('create_barber_booking',{
    p_date:dateInput.value,
    p_start_time:selectedTime,
-   p_customer_name:null,
+   p_customer_name:document.getElementById('customerName').value.trim(),
    p_customer_phone:null
   });
   const reference='NBC-'+String(data).replace(/-/g,'').slice(0,7).toUpperCase();
@@ -182,7 +183,8 @@ bookingForm.addEventListener('submit',async event=>{
   const dateText=displayDate(bookingDate);
   const timeText=selectedTime.slice(0,5);
   showStatus('Rendez-vous confirmé ! Référence : '+reference+'. Date : '+dateText+' à '+timeText+'.');
-  const message='Bonjour NDIAYE BARBER CLUB, mon rendez-vous est confirmé. Référence : '+reference+'. Date : '+dateText+'. Heure : '+timeText+'.';
+  const customerName=document.getElementById('customerName').value.trim();
+  const message='Bonjour NDIAYE BARBER CLUB, mon rendez-vous est confirmé. Nom : '+customerName+'. Référence : '+reference+'. Date : '+dateText+'. Heure : '+timeText+'.';
   const link=document.createElement('a');
   link.href='https://wa.me/221785358385?text='+encodeURIComponent(message);
   link.target='_blank';
