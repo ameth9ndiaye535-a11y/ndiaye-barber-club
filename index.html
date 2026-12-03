@@ -52,11 +52,11 @@
 <div class="mobile-book"><a class="btn" href="#reservation">Réserver mon rendez-vous ↗</a></div>
 <script>
 const SUPABASE_URL='https://qrpsrogtpioalpjgannr.supabase.co';
-const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFycHNyb2d0cGlvYWxwamdhbm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzg3NTAsImV4cCI6MjExMTgxNDc1MH0.r7gFzziYMaf4xFHPPq221WjnpV92DILVkr_uAVKFcG0';
+const SUPABASE_ANON_KEY='sb_publishable_5lQvHXsO5BnFG2AXXQEEXg_x3YwrcnN';
 async function callRpc(functionName,args){
  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+functionName,{
   method:'POST',
-  headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Accept':'application/json'},
+  headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json','Accept':'application/json'},
   body:JSON.stringify(args)
  });
  const raw=await response.text();
