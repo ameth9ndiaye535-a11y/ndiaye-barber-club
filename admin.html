@@ -33,7 +33,7 @@ async function loadBookings(){
   const row=document.createElement('div');row.className='booking';
   const info=document.createElement('div');
   const dt=item.booking_date.split('-').reverse().join('/');
-  info.innerHTML='<strong>'+dt+' · '+item.start_time.slice(0,5)+'</strong><div class="tag">45 minutes · '+(item.status==='confirmed'?'CONFIRMÉ':'ANNULÉ')+'</div><div>'+escapeHtml(item.customer_name||'Client sans nom')+'</div><div class="muted">'+escapeHtml(item.customer_phone||'Aucun téléphone renseigné')+'</div>';
+  info.innerHTML='<strong>'+dt+' · '+item.start_time.slice(0,5)+'</strong><div class="tag">Sans durée imposée · '+(item.status==='confirmed'?'CONFIRMÉ':'ANNULÉ')+'</div><div>'+escapeHtml(item.customer_name||'Client sans nom')+'</div><div class="muted">'+escapeHtml(item.customer_phone||'Aucun téléphone renseigné')+'</div>';
   row.appendChild(info);
   if(item.status==='confirmed'){
    const btn=document.createElement('button');btn.className='danger';btn.textContent='Annuler';btn.addEventListener('click',()=>cancelBooking(item.id,btn));row.appendChild(btn);
