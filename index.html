@@ -69,7 +69,7 @@ async function loadSlots(){
   if(request!==slotRequest)return;
   if(error)throw error;
   const rows=Array.isArray(data)?data:[];
-  const ordered=rows.map(row=>({raw:String(row.slot_time||''),time:String(row.slot_time||'').slice(0,5)})).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time)).sort((a,b)=>(a.time==='00:00'?'24:00':a.time).localeCompare(b.time==='00:00'?'24:00':b.time));
+  const ordered=rows.map(row=>({raw:String(row.slot_time||''),time:String(row.slot_time||'').slice(0,5)})).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)).sort((a,b)=>(a.time==='00:00'?'24:00':a.time).localeCompare(b.time==='00:00'?'24:00':b.time));
   timeChoices.innerHTML='';
   ordered.forEach(row=>{
    const b=document.createElement('button');b.type='button';b.className='slot-button';b.textContent=row.time;b.setAttribute('aria-pressed','false');
