@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".35" stop-color="#d99b25"/><stop offset=".7" stop-color="#fff0a8"/><stop offset="1" stop-color="#9c6410"/></linearGradient><radialGradient id="b"><stop stop-color="#262016"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
+<rect width="512" height="512" rx="92" fill="url(#b)"/><rect x="14" y="14" width="484" height="484" rx="78" fill="none" stroke="url(#g)" stroke-width="8"/>
+<circle cx="256" cy="218" r="166" fill="none" stroke="url(#g)" stroke-width="5"/>
+<path d="M164 105 Q256 14 348 105 L331 116 Q256 64 181 116Z" fill="url(#g)" stroke="#8b5a10" stroke-width="3"/>
+<path d="M176 105 L165 73 L197 91 L218 48 L256 81 L294 48 L315 91 L347 73 L336 105" fill="url(#g)" stroke="#8b5a10" stroke-width="4"/>
+<path d="M204 130 L204 314 L256 348 L308 314 L308 130" fill="none" stroke="url(#g)" stroke-width="15" stroke-linejoin="round"/>
+<path d="M232 125 L280 125 L280 321 L232 321Z" fill="#080808" stroke="url(#g)" stroke-width="5"/>
+<path d="M232 157 L280 184 M232 211 L280 238 M232 265 L280 292" stroke="url(#g)" stroke-width="13"/>
+<path d="M134 313 L223 373 M378 313 L289 373" stroke="url(#g)" stroke-width="12" stroke-linecap="round"/>
+<circle cx="128" cy="309" r="24" fill="none" stroke="url(#g)" stroke-width="9"/><circle cx="384" cy="309" r="24" fill="none" stroke="url(#g)" stroke-width="9"/>
+<path d="M128 309 L205 386 M384 309 L307 386" stroke="url(#g)" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="425" fill="url(#g)" font-family="Georgia,serif" font-size="48" font-weight="bold" text-anchor="middle" letter-spacing="3">NDIAYE</text>
+<text x="256" y="464" fill="#f4eee2" font-family="Georgia,serif" font-size="25" text-anchor="middle" letter-spacing="4">BARBER CLUB</text>
+</svg>
