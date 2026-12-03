@@ -152,7 +152,8 @@ async function loadSlots(){
   });
   timeSelect.disabled=backup.length===0;
   slotHelp.textContent=backup.length?'Heures affichées en mode secours. La disponibilité sera vérifiée à la confirmation.':'Aucune heure future disponible à cette date.';
-  showStatus('La liste automatique est momentanément indisponible. Vous pouvez choisir une heure ; le système vérifiera sa disponibilité avant de confirmer.',true);
+  const detail=String(error&&error.message?error.message:error||'Erreur inconnue');
+  showStatus('Impossible de charger les heures automatiquement. Détail technique : '+detail+'. Les heures de secours ne garantissent pas une disponibilité ; la réservation sera revérifiée avant validation.',true);
  }
 }
 timeSelect.addEventListener('change',()=>{
