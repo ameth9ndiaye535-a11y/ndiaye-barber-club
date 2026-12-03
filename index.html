@@ -139,7 +139,10 @@ bookingForm.addEventListener('submit',async event=>{
   });
   if(error)throw error;
   const reference='NBC-'+String(data).replace(/-/g,'').slice(0,7).toUpperCase();
-  const dateText=displayDate(dateInput.value);
+  const bookingDate=selectedTime.slice(0,5)==='00:00'
+   ? new Date(new Date(dateInput.value+'T12:00:00').getTime()+86400000).toISOString().slice(0,10)
+   : dateInput.value;
+  const dateText=displayDate(bookingDate);
   const timeText=selectedTime.slice(0,5);
   showStatus('Rendez-vous confirmé ! Référence : '+reference+'. Date : '+dateText+' à '+timeText+'.');
   const message='Bonjour NDIAYE BARBER CLUB, mon rendez-vous est confirmé. Référence : '+reference+'. Date : '+dateText+'. Heure : '+timeText+'.';
