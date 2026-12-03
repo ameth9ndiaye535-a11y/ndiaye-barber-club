@@ -52,7 +52,7 @@
 <div class="mobile-book"><a class="btn" href="#reservation">Réserver mon rendez-vous ↗</a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const supabase=window.supabase.createClient('https://qrpsrogtpioalpjgannr.supabase.co','sb_publishable_5lQvHXsO5BnFG2AXXQEEXg_x3YwrcnN');
+const supabase=window.supabase.createClient('https://qrpsrogtpioalpjgannr.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFycHNyb2d0cGlvYWxwamdhbm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzg3NTAsImV4cCI6MjExMTgxNDc1MH0.r7gFzziYMaf4xFHPPq221WjnpV92DILVkr_uAVKFcG0');
 const dateInput=document.getElementById('date');
 const timeSelect=document.getElementById('timeSelect');
 const slotHelp=document.getElementById('slotHelp');
@@ -75,6 +75,17 @@ function showStatus(message,isError=false){
 function displayDate(value){
  const parts=value.split('-');
  return parts[2]+'/'+parts[1]+'/'+parts[0];
+}
+function fallbackSlots(day){
+ const now=new Date();
+ const values=[];
+ for(let hour=9;hour<=23;hour++)values.push(String(hour).padStart(2,'0')+':00');
+ values.push('00:00');
+ return values.filter(value=>{
+  const candidate=new Date(day+'T'+value+':00');
+  if(value==='00:00')candidate.setDate(candidate.getDate()+1);
+  return candidate>now;
+ });
 }
 async function loadSlots(){
  const request=++slotRequest;
@@ -112,10 +123,21 @@ async function loadSlots(){
  }catch(error){
   if(request!==slotRequest)return;
   console.error('Chargement des créneaux impossible:',error);
-  timeSelect.innerHTML='<option value="">Disponibilités indisponibles</option>';
-  timeSelect.disabled=true;
-  slotHelp.textContent='Erreur de connexion. Rechargez la page et réessayez.';
-  showStatus('Impossible de charger les heures pour le moment. Vérifiez votre connexion Internet.',true);
+  const backup=fallbackSlots(day);
+  timeSelect.innerHTML='';
+  const placeholder=document.createElement('option');
+  placeholder.value='';
+  placeholder.textContent=backup.length?'Choisissez une heure':'Aucun créneau restant aujourd’hui';
+  timeSelect.appendChild(placeholder);
+  backup.forEach(value=>{
+   const option=document.createElement('option');
+   option.value=value+':00';
+   option.textContent=value;
+   timeSelect.appendChild(option);
+  });
+  timeSelect.disabled=backup.length===0;
+  slotHelp.textContent=backup.length?'Heures affichées en mode secours. La disponibilité sera vérifiée à la confirmation.':'Aucune heure future disponible à cette date.';
+  showStatus('La liste automatique est momentanément indisponible. Vous pouvez choisir une heure ; le système vérifiera sa disponibilité avant de confirmer.',true);
  }
 }
 timeSelect.addEventListener('change',()=>{
@@ -158,7 +180,9 @@ bookingForm.addEventListener('submit',async event=>{
  }catch(error){
   console.error('Réservation non enregistrée:',error);
   const message=String(error.message||'');
-  showStatus(message.toLowerCase().includes('déjà réservé')?'Cette heure vient d’être prise. Choisissez une autre heure.':'La réservation n’a pas été enregistrée. Réessayez dans quelques instants.',true);
+  const lower=message.toLowerCase();
+  const friendly=lower.includes('déjà réservé')?'Cette heure vient d’être prise. Choisissez une autre heure.':lower.includes('déjà passé')?'Cette heure est déjà passée. Choisissez une heure future.':lower.includes('horaire hors ouverture')?'Cette heure est en dehors des horaires du salon.':'La réservation n’a pas été enregistrée : '+(message||'erreur inconnue');
+  showStatus(friendly,true);
   await loadSlots();
  }finally{
   confirmBtn.disabled=false;
